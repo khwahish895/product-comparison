@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CompareHub - Smart Product Comparison</title>
+    <meta name="description" content="Compare products side-by-side with AI-powered recommendations. Make informed purchasing decisions with detailed specifications, price tracking, and user reviews.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#2563eb",
+                        secondary: "#1e40af",
+                        accent: "#f59e0b",
+                        success: "#10b981",
+                        dark: "#1f2937"
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .comparison-bar {
+            transition: all 0.3s ease;
+        }
+        
+        .sticky-active {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        
+        .highlight-best {
+            background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
+            border-color: #3b82f6;
+        }
+        
+        .highlight-value {
+            background: linear-gradient(135deg, #f0fdf4 0%, #f0fdfa 100%);
+            border-color: #10b981;
+        }
+        
+        .tag-best-choice {
+            background: linear-gradient(135deg, #fef3c7 0%, #fefce8 100%);
+            color: #92400e;
+        }
+        
+        .tag-best-value {
+            background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%);
+            color: #065f46;
+        }
+        
+        .tag-budget-pick {
+            background: linear-gradient(135deg, #f3e8ff 0%, #faf5ff 100%);
+            color: #5b21b6;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-800">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="container mx-auto px-4">
+            <nav class="flex items-center justify-between py-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-balance-scale-left text-white"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-dark">Compare<span class="text-primary">Hub</span></h1>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#" class="text-gray-600 hover:text-primary font-medium transition-colors">Home</a>
+                    <a href="#" class="text-gray-600 hover:text-primary font-medium transition-colors">Categories</a>
+                    <a href="#" class="text-gray-600 hover:text-primary font-medium transition-colors">Tools</a>
+                    <a href="#" class="text-gray-600 hover:text-primary font-medium transition-colors">Blog</a>
+                    <a href="#" class="text-gray-600 hover:text-primary font-medium transition-colors">Help</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button id="darkModeToggle" class="p-2 text-gray-600 hover:text-primary">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button id="wishlistButton" class="p-2 text-gray-600 hover:text-primary relative">
+                        <i class="fas fa-heart"></i>
+                        <span class="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+                    </button>
+                    <button id="openAuthModal" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-secondary transition-colors">
+                        <i class="fas fa-user mr-2"></i>Sign In
+                    </button>
+                </div>
+                
+                <button class="md:hidden p-2 text-gray-600">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <section class="mb-12">
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-8 md:p-12">
+                <div class="max-w-3xl">
+                    <h1 class="text-4xl md:text-5xl font-bold text-dark mb-4">Compare Products Smarter, <span class="text-primary">Not Harder</span></h1>
+                    <p class="text-xl text-gray-600 mb-8">Side-by-side comparison with AI-powered recommendations. Find the perfect product for your needs.</p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="flex-1">
+                            <div class="relative">
+                                <input id="searchInput" type="text" placeholder="Search for products (e.g., iPhone 15, MacBook Pro)" class="w-full px-6 py-4 rounded-lg border border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                                <button class="absolute right-3 top-1/2 transform -translate-y-1/2 p-2 text-gray-500">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button id="searchButton" class="px-8 py-4 bg-primary text-white rounded-lg hover:bg-secondary transition-colors font-medium">
+                            <i class="fas fa-search mr-2"></i>Search
+                        </button>
+                    </div>
+                    
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <span class="text-sm text-gray-500">Popular: </span>
+                        <a href="#" class="category-chip text-sm bg-white px-3 py-1 rounded-full border border-gray-200 hover:border-primary hover:text-primary transition-colors" data-category="smartphones">Smartphones</a>
+                        <a href="#" class="category-chip text-sm bg-white px-3 py-1 rounded-full border border-gray-200 hover:border-primary hover:text-primary transition-colors" data-category="laptops">Laptops</a>
+                        <a href="#" class="category-chip text-sm bg-white px-3 py-1 rounded-full border border-gray-200 hover:border-primary hover:text-primary transition-colors" data-category="headphones">Headphones</a>
+                        <a href="#" class="category-chip text-sm bg-white px-3 py-1 rounded-full border border-gray-200 hover:border-primary hover:text-primary transition-colors" data-category="smartwatches">Smartwatches</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Filter -->
+        <section class="mb-10">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-dark">Smartphone Comparison</h2>
+                <div class="flex items-center space-x-4">
+                    <select class="px-4 py-2 border border-gray-300 rounded-lg focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
+                        <option>Sort by: Relevance</option>
+                        <option>Price: Low to High</option>
+                        <option>Price: High to Low</option>
+                        <option>Rating: High to Low</option>
+                        <option>Popularity</option>
+                    </select>
+                    
+                    <button id="filtersToggle" class="px-4 py-2 border border-gray-300 rounded-lg hover:border-primary hover:text-primary transition-colors">
+                        <i class="fas fa-filter mr-2"></i>Filters
+                    </button>
+                </div>
+            </div>
+            
+            <div id="filtersPanel" class="mt-4 p-4 bg-white rounded-xl border border-gray-200 hidden">
+                <h3 class="font-semibold mb-2 text-sm">Filters</h3>
+                <div class="flex flex-wrap gap-4 text-sm">
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" id="filterBudget"> Budget ≤ $1000
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" id="filterHighRating"> Rating ≥ 4.8
+                    </label>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Product Card 1 -->
+                <div class="product-card bg-white rounded-xl border border-gray-200 p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="tag-best-choice px-3 py-1 rounded-full text-xs font-medium">Best Choice</span>
+                        <button class="compare-checkbox w-6 h-6 rounded border border-gray-300 flex items-center justify-center hover:border-primary transition-colors">
+                            <i class="fas fa-plus text-gray-400 text-xs"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="flex justify-center mb-4">
+                        <img src="https://picsum.photos/200/200?random=101" alt="iPhone 15 Pro Max - Space Black" class="w-48 h-48 object-contain" loading="lazy">
+                    </div>
+                    
+                    <h3 class="font-bold text-lg mb-2">iPhone 15 Pro Max</h3>
+                    <p class="text-gray-600 text-sm mb-4">Apple A17 Pro, 256GB, Titanium Design</p>
+                    
+                    <div class="flex items-center mb-3">
+                        <div class="flex text-amber-400">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span class="text-sm text-gray-500 ml-2">4.7 (2.4k reviews)</span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="text-2xl font-bold text-dark">$1,199</div>
+                        <div class="text-sm text-gray-500">From 3 sellers</div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Display:</span>
+                            <span class="font-medium">6.7" Super Retina</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Battery:</span>
+                            <span class="font-medium">29 hours</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Camera:</span>
+                            <span class="font-medium">48MP Pro</span>
+                        </div>
+                    </div>
+                    
+                    <button class="view-details-btn w-full mt-6 py-3 bg-primary text-white rounded-lg hover:bg-secondary transition-colors font-medium">
+                        View Details
+                    </button>
+                </div>
+                
+                <!-- Product Card 2 -->
+                <div class="product-card bg-white rounded-xl border border-gray-200 p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="tag-best-value px-3 py-1 rounded-full text-xs font-medium">Best Value</span>
+                        <button class="compare-checkbox w-6 h-6 rounded border border-gray-300 flex items-center justify-center hover:border-primary transition-colors">
+                            <i class="fas fa-plus text-gray-400 text-xs"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="flex justify-center mb-4">
+                        <img src="https://picsum.photos/200/200?random=102" alt="Samsung Galaxy S24 Ultra - Titanium Gray" class="w-48 h-48 object-contain" loading="lazy">
+                    </div>
+                    
+                    <h3 class="font-bold text-lg mb-2">Samsung Galaxy S24 Ultra</h3>
+                    <p class="text-gray-600 text-sm mb-4">Snapdragon 8 Gen 3, 512GB, AI Powered</p>
+                    
+                    <div class="flex items-center mb-3">
+                        <div class="flex text-amber-400">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-sm text-gray-500 ml-2">4.9 (3.1k reviews)</span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="text-2xl font-bold text-dark">$1,299</div>
+                        <div class="text-sm text-success font-medium">$100 price drop</div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Display:</span>
+                            <span class="font-medium">6.8" Dynamic AMOLED</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Battery:</span>
+                            <span class="font-medium">5000mAh</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Camera:</span>
+                            <span class="font-medium">200MP AI</span>
+                        </div>
+                    </div>
+                    
+                    <button class="view-details-btn w-full mt-6 py-3 bg-primary text-white rounded-lg hover:bg-secondary transition-colors font-medium">
+                        View Details
+                    </button>
+                </div>
+                
+                <!-- Product Card 3 -->
+                <div class="product-card bg-white rounded-xl border border-gray-200 p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="tag-budget-pick px-3 py-1 rounded-full text-xs font-medium">Budget Pick</span>
+                        <button class="compare-checkbox w-6 h-6 rounded border border-gray-300 flex items-center justify-center hover:border-primary transition-colors">
+                            <i class="fas fa-plus text-gray-400 text-xs"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="flex justify-center mb-4">
+                        <img src="https://picsum.photos/200/200?random=103" alt="Google Pixel 8 Pro - Bay Blue" class="w-48 h-48 object-contain" loading="lazy">
+                    </div>
+                    
+                    <h3 class="font-bold text-lg mb-2">Google Pixel 8 Pro</h3>
+                    <p class="text-gray-600 text-sm mb-4">Google Tensor G3, 256GB, Best Camera</p>
+                    
+                    <div class="flex items-center mb-3">
+                        <div class="flex text-amber-400">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-sm text-gray-500 ml-2">4.8 (1.9k reviews)</span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="text-2xl font-bold text-dark">$999</div>
+                        <div class="text-sm text-gray-500">From 5 sellers</div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Display:</span>
+                            <span class="font-medium">6.7" Super Actua</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Battery:</span>
+                            <span class="font-medium">5050mAh</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Camera:</span>
+                            <span class="font-medium">50MP Pro</span>
+                        </div>
+                    </div>
+                    
+                    <button class="view-details-btn w-full mt-6 py-3 bg-primary text-white rounded-lg hover:bg-secondary transition-colors font-medium">
+                        View Details
+                    </button>
+                </div>
+                
+                <!-- Product Card 4 -->
+                <div class="product-card bg-white rounded-xl border border-gray-200 p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex space-x-2">
+                            <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-medium">New</span>
+                        </div>
+                        <button class="compare-checkbox w-6 h-6 rounded border border-gray-300 flex items-center justify-center hover:border-primary transition-colors">
+                            <i class="fas fa-plus text-gray-400 text-xs"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="flex justify-center mb-4">
+                        <img src="https://picsum.photos/200/200?random=104" alt="OnePlus 12 - Flowy Emerald" class="w-48 h-48 object-contain" loading="lazy">
+                    </div>
+                    
+                    <h3 class="font-bold text-lg mb-2">OnePlus 12</h3>
+                    <p class="text-gray-600 text-sm mb-4">Snapdragon 8 Gen 3, 256GB, Fast Charging</p>
+                    
+                    <div class="flex items-center mb-3">
+                        <div class="flex text-amber-400">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span class="text-sm text-gray-500 ml-2">4.6 (1.2k reviews)</span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="text-2xl font-bold text-dark">$799</div>
+                        <div class="text-sm text-gray-500">From 4 sellers</div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Display:</span>
+                            <span class="font-medium">6.82" ProXDR</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Battery:</span>
+                            <span class="font-medium">5400mAh</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Camera:</span>
+                            <span class="font-medium">50MP Sony</span>
+                        </div>
+                    </div>
+                    
+                    <button class="view-details-btn w-full mt-6 py-3 bg-primary text-white rounded-lg hover:bg-secondary transition-colors font-medium">
+                        View Details
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Recommendation Section -->
+        <section class="mb-12 bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-8">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="md:w-2/3 mb-8 md:mb-0">
+                    <h2 class="text-3xl font-bold text-dark mb-4">AI-Powered Product Match</h2>
+                    <p class="text-gray-600 mb-6">Answer a few questions and our AI will recommend the perfect product for your specific needs.</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                <i class="fas fa-gamepad text-white"></i>
+                            </div>
+                            <span class="font-medium">Use Case: Gaming, Photography, Business, Student</span>
+                        </div>
+                        
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                <i class="fas fa-wallet text-white"></i>
+                            </div>
+                            <span class="font-medium">Budget Range: $500 - $1500</span>
+                        </div>
+                        
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                <i class="fas fa-bolt text-white"></i>
+                            </div>
+                            <span class="font-medium">Priority: Performance, Battery, Camera, Value</span>
+                        </div>
+                    </div>
+                    
+                    <button id="perfectProductButton" class="mt-8 px-6 py-3 bg-gradient-to-r from-primary to-purple-600 text-white rounded-lg hover:opacity-90 transition-opacity font-medium">
+                        <i class="fas fa-robot mr-2"></i>Find My Perfect Product
+                    </button>
+                </div>
+                
+                <div class="md:w-1/3 flex justify-center">
+                    <div class="relative">
+                        <div class="w-64 h-64 bg-white rounded-2xl shadow-lg p-6">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-gradient-to-r from-primary to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-robot text-white text-2xl"></i>
+                                </div>
+                                <h3 class="font-bold text-xl mb-2">AI Match Score</h3>
+                                <p class="text-gray-600 text-sm mb-4">Based on your preferences, we analyze 50+ specifications</p>
+                                <div class="text-5xl font-bold text-primary mb-2">94%</div>
+                                <p class="text-sm text-gray-500">Match Accuracy</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recently Compared Section -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-dark mb-6">Recently Compared</h2>
+            
+            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-3 px-4 text-gray-600 font-medium">Product</th>
+                                <th class="text-left py-3 px-4 text-gray-600 font-medium">Price</th>
+                                <th class="text-left py-3 px-4 text-gray-600 font-medium">Rating</th>
+                                <th class="text-left py-3 px-4 text-gray-600 font-medium">Battery</th>
+                                <th class="text-left py-3 px-4 text-gray-600 font-medium">Camera</th>
+                                <th class="text-left py-3 px-4 text-gray-600 font-medium">Storage</th>
+                                <th class="text-left py-3 px-4 text-gray-600 font-medium">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                <td class="py-3 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <img src="https://picsum.photos/40/40?random=201" alt="iPhone 15 Pro" class="w-10 h-10 rounded" loading="lazy">
+                                        <div>
+                                            <div class="font-medium">iPhone 15 Pro</div>
+                                            <div class="text-sm text-gray-500">Apple</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="font-bold">$999</div>
+                                    <div class="text-sm text-gray-500">3 sellers</div>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-star text-amber-400 mr-1"></i>
+                                        <span>4.7</span>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4">27 hours</td>
+                                <td class="py-3 px-4">48MP</td>
+                                <td class="py-3 px-4">256GB</td>
+                                <td class="py-3 px-4">
+                                    <button class="px-3 py-1 bg-primary text-white text-sm rounded hover:bg-secondary transition-colors">
+                                        Compare Again
+                                    </button>
+                                </td>
+                            </tr>
+                            
+                            <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                <td class="py-3 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <img src="https://picsum.photos/40/40?random=202" alt="Samsung S23 Ultra" class="w-10 h-10 rounded" loading="lazy">
+                                        <div>
+                                            <div class="font-medium">Galaxy S23 Ultra</div>
+                                            <div class="text-sm text-gray-500">Samsung</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="font-bold">$1,099</div>
+                                    <div class="text-sm text-success">$200 drop</div>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-star text-amber-400 mr-1"></i>
+                                        <span>4.8</span>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4">5000mAh</td>
+                                <td class="py-3 px-4">200MP</td>
+                                <td class="py-3 px-4">512GB</td>
+                                <td class="py-3 px-4">
+                                    <button class="px-3 py-1 bg-primary text-white text-sm rounded hover:bg-secondary transition-colors">
+                                        Compare Again
+                                    </button>
+                                </td>
+                            </tr>
+                            
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-3 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <img src="https://picsum.photos/40/40?random=203" alt="Pixel 7 Pro" class="w-10 h-10 rounded" loading="lazy">
+                                        <div>
+                                            <div class="font-medium">Pixel 7 Pro</div>
+                                            <div class="text-sm text-gray-500">Google</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="font-bold">$899</div>
+                                    <div class="text-sm text-gray-500">5 sellers</div>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-star text-amber-400 mr-1"></i>
+                                        <span>4.6</span>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4">5000mAh</td>
+                                <td class="py-3 px-4">50MP</td>
+                                <td class="py-3 px-4">256GB</td>
+                                <td class="py-3 px-4">
+                                    <button class="px-3 py-1 bg-primary text-white text-sm rounded hover:bg-secondary transition-colors">
+                                        Compare Again
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trust Features Section -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-dark mb-8 text-center">Why Trust CompareHub?</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-xl border border-gray-200 p-6 text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-shield-alt text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Verified Data</h3>
+                    <p class="text-gray-600">All specifications are verified from official sources</p>
+                </div>
+                
+                <div class="bg-white rounded-xl border border-gray-200 p-6 text-center">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-chart-line text-success text-2xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Price Tracking</h3>
+                    <p class="text-gray-600">Real-time price monitoring across 50+ retailers</p>
+                </div>
+                
+                <div class="bg-white rounded-xl border border-gray-200 p-6 text-center">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-robot text-purple-600 text-2xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">AI Analysis</h3>
+                    <p class="text-gray-600">Smart recommendations based on your use case</p>
+                </div>
+                
+                <div class="bg-white rounded-xl border border-gray-200 p-6 text-center">
+                    <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-user-check text-amber-600 text-2xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">User Reviews</h3>
+                    <p class="text-gray-600">10,000+ verified user reviews and ratings</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Category Images Modal -->
+    <div id="categoryModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-40">
+        <div class="bg-white rounded-xl w-full max-w-2xl p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="categoryModalTitle" class="text-xl font-bold">Category</h2>
+                <button id="closeCategoryModal" class="text-gray-500 hover:text-gray-800 text-2xl leading-none">&times;</button>
+            </div>
+            <div id="categoryModalImages" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- Category images injected by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Bar (Initially Hidden) -->
+    <div id="comparisonBar" class="comparison-bar hidden">
+        <div class="bg-white border-t border-gray-200 shadow-lg">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="font-medium">Selected for Comparison (0/4)</div>
+                        <div class="flex space-x-2" id="selectedProducts">
+                            <!-- Selected products will appear here -->
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="checkbox" id="highlightDifferences" class="rounded text-primary focus:ring-primary">
+                            <span class="text-sm">Highlight Differences Only</span>
+                        </label>
+                        
+                        <button id="compareButton" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-secondary transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            <i class="fas fa-balance-scale-left mr-2"></i>Compare Now
+                        </button>
+                        
+                        <button id="clearSelection" class="px-4 py-2 border border-gray-300 rounded-lg hover:border-primary hover:text-primary transition-colors text-sm">
+                            Clear All
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white pt-12 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-8">
+                <div class="lg:col-span-2">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-balance-scale-left text-white"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Compare<span class="text-primary">Hub</span></h2>
+                    </div>
+                    <p class="text-gray-400 mb-6">Making informed purchasing decisions easier through smart product comparison and AI-powered recommendations.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-primary transition-colors">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Categories</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Smartphones</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Laptops</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Headphones</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Smartwatches</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">TVs</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Tools</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">AI Recommender</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Price Tracker</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Specs Comparison</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Wishlist</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Saved Comparisons</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Company</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Contact</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Careers</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <div class="text-gray-400 text-sm mb-4 md:mb-0">
+                        © 2024 CompareHub. All rights reserved.
+                    </div>
+                    
+                    <div class="flex items-center space-x-6 text-sm">
+                        <div class="text-gray-400">
+                            <i class="fas fa-sync-alt mr-2"></i>Data updated: 2 hours ago
+                        </div>
+                        <div class="flex items-center text-gray-400">
+                            <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                            System Status: Operational
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-xl w-full max-w-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="authTitle" class="text-xl font-bold">Sign In</h2>
+                <button id="closeAuthModal" class="text-gray-500 hover:text-gray-800 text-2xl leading-none">&times;</button>
+            </div>
+
+            <div class="flex gap-2 mb-4">
+                <button id="tabSignIn" class="flex-1 py-2 rounded-lg bg-primary text-white text-sm font-medium">Sign In</button>
+                <button id="tabRegister" class="flex-1 py-2 rounded-lg bg-gray-100 text-gray-700 text-sm font-medium">Register</button>
+            </div>
+
+            <form id="signInForm" class="space-y-3">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" required class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary/20">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Password</label>
+                    <input type="password" required class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary/20">
+                </div>
+                <button type="submit" class="w-full py-2 bg-primary text-white rounded-lg font-medium">Sign In</button>
+            </form>
+
+            <form id="registerForm" class="space-y-3 hidden">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Name</label>
+                    <input type="text" required class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary/20">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" required class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary/20">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Password</label>
+                    <input type="password" required class="w-full border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-primary/20">
+                </div>
+                <button type="submit" class="w-full py-2 bg-primary text-white rounded-lg font-medium">Register</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Define products data
+        const products = [
+            {
+                "id": 1,
+                "name": "iPhone 15 Pro Max",
+                "description": "Apple A17 Pro, 256GB, Titanium Design",
+                "price": 1199,
+                "rating": 4.7,
+                "reviewCount": "2.4k",
+                "display": "6.7\" Super Retina",
+                "battery": "29 hours",
+                "camera": "48MP Pro",
+                "tag": "best-choice",
+                "image": "https://picsum.photos/200/200?random=101"
+            },
+            {
+                "id": 2,
+                "name": "Samsung Galaxy S24 Ultra",
+                "description": "Snapdragon 8 Gen 3, 512GB, AI Powered",
+                "price": 1299,
+                "rating": 4.9,
+                "reviewCount": "3.1k",
+                "display": "6.8\" Dynamic AMOLED",
+                "battery": "5000mAh",
+                "camera": "200MP AI",
+                "tag": "best-value",
+                "image": "https://picsum.photos/200/200?random=102"
+            },
+            {
+                "id": 3,
+                "name": "Google Pixel 8 Pro",
+                "description": "Google Tensor G3, 256GB, Best Camera",
+                "price": 999,
+                "rating": 4.8,
+                "reviewCount": "1.9k",
+                "display": "6.7\" Super Actua",
+                "battery": "5050mAh",
+                "camera": "50MP Pro",
+                "tag": "budget-pick",
+                "image": "https://picsum.photos/200/200?random=103"
+            },
+            {
+                "id": 4,
+                "name": "OnePlus 12",
+                "description": "Snapdragon 8 Gen 3, 256GB, Fast Charging",
+                "price": 799,
+                "rating": 4.6,
+                "reviewCount": "1.2k",
+                "display": "6.82\" ProXDR",
+                "battery": "5400mAh",
+                "camera": "50MP Sony",
+                "tag": "new",
+                "image": "https://picsum.photos/200/200?random=104"
+            }
+        ];
+
+        // Initialize comparison state
+        let selectedProducts = new Set();
+        const comparisonBar = document.getElementById('comparisonBar');
+        const compareButton = document.getElementById('compareButton');
+        const clearSelectionButton = document.getElementById('clearSelection');
+        const selectedProductsContainer = document.getElementById('selectedProducts');
+        const highlightDifferencesCheckbox = document.getElementById('highlightDifferences');
+
+        // Initialize interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Compare checkboxes
+            document.querySelectorAll('.compare-checkbox').forEach((checkbox, index) => {
+                checkbox.addEventListener('click', function() {
+                    const productId = index + 1;
+                    const icon = this.querySelector('i');
+                    
+                    if (selectedProducts.has(productId)) {
+                        // Remove from comparison
+                        selectedProducts.delete(productId);
+                        icon.className = 'fas fa-plus text-gray-400 text-xs';
+                        this.classList.remove('bg-primary', 'border-primary');
+                        this.classList.add('border-gray-300');
+                    } else {
+                        // Add to comparison
+                        if (selectedProducts.size < 4) {
+                            selectedProducts.add(productId);
+                            icon.className = 'fas fa-check text-white text-xs';
+                            this.classList.remove('border-gray-300');
+                            this.classList.add('bg-primary', 'border-primary');
+                        } else {
+                            alert("You can compare up to 4 products at a time.");
+                            return;
+                        }
+                    }
+                    
+                    updateComparisonBar();
+                });
+            });
+
+            // Compare button handler
+            compareButton.addEventListener('click', function() {
+                if (selectedProducts.size >= 2) {
+                    const productIds = Array.from(selectedProducts);
+                    const selectedProductNames = productIds.map(id => {
+                        const product = products.find(p => p.id === id);
+                        return product.name;
+                    }).join(", ");
+                    
+                    alert("Comparing products: " + selectedProductNames + "\n\nIn a full implementation, this would open the comparison table view with side-by-side specifications, pros/cons, and detailed analysis.");
+                }
+            });
+
+            // Clear selection handler
+            clearSelectionButton.addEventListener('click', function() {
+                selectedProducts.clear();
+                document.querySelectorAll('.compare-checkbox').forEach(checkbox => {
+                    const icon = checkbox.querySelector('i');
+                    icon.className = 'fas fa-plus text-gray-400 text-xs';
+                    checkbox.classList.remove('bg-primary', 'border-primary');
+                    checkbox.classList.add('border-gray-300');
+                });
+                updateComparisonBar();
+            });
+
+            // Highlight differences checkbox handler
+            highlightDifferencesCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    console.log("Highlight differences mode activated");
+                }
+            });
+
+            // Make navigation links prevent default behavior on '#'
+            document.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    if (this.getAttribute('href') === '#') {
+                        e.preventDefault();
+                        console.log("Navigation link clicked: " + this.textContent);
+                    }
+                });
+            });
+
+            // View details buttons
+            document.querySelectorAll('.view-details-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const productCard = this.closest('.product-card');
+                    const productName = productCard.querySelector('h3').textContent;
+                    alert("Viewing details for: " + productName + "\n\nIn a full implementation, this would open a detailed product page with specifications, reviews, price history, and seller information.");
+                });
+            });
+
+            // AI recommendation button (Find My Perfect Product)
+            const perfectProductButton = document.getElementById('perfectProductButton');
+            if (perfectProductButton) {
+                perfectProductButton.addEventListener('click', () => {
+                    const top = [...products].sort((a, b) => b.rating - a.rating).slice(0, 3);
+                    alert(
+                        "Recommended for you (demo):\n\n" +
+                        top.map(p => `${p.name} - $${p.price} (⭐ ${p.rating})`).join("\n")
+                    );
+                });
+            }
+
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            const searchButton = document.getElementById('searchButton');
+
+            function runSearch() {
+                var term = "";
+                if (searchInput && typeof searchInput.value === "string") {
+                    term = searchInput.value.trim().toLowerCase();
+                }
+
+                document.querySelectorAll('.product-card').forEach(function(card) {
+                    var nameEl = card.querySelector('h3');
+                    var descEl = card.querySelector('p');
+                    var name = nameEl && nameEl.textContent ? nameEl.textContent.toLowerCase() : "";
+                    var desc = descEl && descEl.textContent ? descEl.textContent.toLowerCase() : "";
+                    var match = !term || name.indexOf(term) !== -1 || desc.indexOf(term) !== -1;
+                    card.classList.toggle('hidden', !match);
+                });
+            }
+
+            if (searchButton) {
+                searchButton.addEventListener('click', runSearch);
+            }
+            if (searchInput) {
+                searchInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        runSearch();
+                    }
+                });
+            }
+
+            // Wishlist button
+            const wishlistButton = document.getElementById('wishlistButton');
+            if (wishlistButton) {
+                wishlistButton.addEventListener('click', function() {
+                    alert("Wishlist (demo)\n\nHere you can show a list of products the user has saved.");
+                });
+            }
+
+            // Filters
+            const filtersToggle = document.getElementById('filtersToggle');
+            const filtersPanel = document.getElementById('filtersPanel');
+            const filterBudget = document.getElementById('filterBudget');
+            const filterHighRating = document.getElementById('filterHighRating');
+
+            if (filtersToggle && filtersPanel) {
+                filtersToggle.addEventListener('click', function() {
+                    filtersPanel.classList.toggle('hidden');
+                });
+            }
+
+            function applyFilters() {
+                var budgetOn = !!(filterBudget && filterBudget.checked);
+                var highRatingOn = !!(filterHighRating && filterHighRating.checked);
+
+                document.querySelectorAll('.product-card').forEach(function(card, index) {
+                    var p = products[index];
+                    var show = true;
+                    if (budgetOn && p.price > 1000) show = false;
+                    if (highRatingOn && p.rating < 4.8) show = false;
+                    card.classList.toggle('hidden', !show);
+                });
+            }
+
+            if (filterBudget) {
+                filterBudget.addEventListener('change', applyFilters);
+            }
+            if (filterHighRating) {
+                filterHighRating.addEventListener('change', applyFilters);
+            }
+
+            // Auth modal
+            const authModal = document.getElementById('authModal');
+            const openAuthModal = document.getElementById('openAuthModal');
+            const closeAuthModal = document.getElementById('closeAuthModal');
+            const tabSignIn = document.getElementById('tabSignIn');
+            const tabRegister = document.getElementById('tabRegister');
+            const signInForm = document.getElementById('signInForm');
+            const registerForm = document.getElementById('registerForm');
+            const authTitle = document.getElementById('authTitle');
+
+            if (openAuthModal && authModal) {
+                openAuthModal.addEventListener('click', function() {
+                    authModal.classList.remove('hidden');
+                });
+            }
+            if (closeAuthModal && authModal) {
+                closeAuthModal.addEventListener('click', function() {
+                    authModal.classList.add('hidden');
+                });
+            }
+            if (authModal) {
+                authModal.addEventListener('click', function(e) {
+                    if (e.target === authModal) authModal.classList.add('hidden');
+                });
+            }
+
+            if (tabSignIn && signInForm && registerForm && tabRegister && authTitle) {
+                tabSignIn.addEventListener('click', function() {
+                    authTitle.textContent = 'Sign In';
+                    signInForm.classList.remove('hidden');
+                    registerForm.classList.add('hidden');
+                    tabSignIn.classList.add('bg-primary', 'text-white');
+                    tabRegister.classList.remove('bg-primary', 'text-white');
+                    tabRegister.classList.add('bg-gray-100', 'text-gray-700');
+                });
+            }
+
+            if (tabRegister && signInForm && registerForm && tabSignIn && authTitle) {
+                tabRegister.addEventListener('click', function() {
+                    authTitle.textContent = 'Register';
+                    signInForm.classList.add('hidden');
+                    registerForm.classList.remove('hidden');
+                    tabRegister.classList.add('bg-primary', 'text-white');
+                    tabSignIn.classList.remove('bg-primary', 'text-white');
+                    tabSignIn.classList.add('bg-gray-100', 'text-gray-700');
+                });
+            }
+
+            if (signInForm && authModal) {
+                signInForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    alert('Signed in (demo only).');
+                    authModal.classList.add('hidden');
+                });
+            }
+
+            if (registerForm && authModal) {
+                registerForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    alert('Registered (demo only).');
+                    authModal.classList.add('hidden');
+                });
+            }
+
+            // Category modal (Smartphones / Laptops / Headphones / Smartwatches)
+            const categoryChips = document.querySelectorAll('.category-chip');
+            const categoryModal = document.getElementById('categoryModal');
+            const closeCategoryModal = document.getElementById('closeCategoryModal');
+            const categoryModalTitle = document.getElementById('categoryModalTitle');
+            const categoryModalImages = document.getElementById('categoryModalImages');
+
+            const categoryImageMap = {
+                smartphones: [
+                    "https://picsum.photos/200/200?random=401",
+                    "https://picsum.photos/200/200?random=402",
+                    "https://picsum.photos/200/200?random=403",
+                    "https://picsum.photos/200/200?random=404"
+                ],
+                laptops: [
+                    "https://picsum.photos/200/200?random=411",
+                    "https://picsum.photos/200/200?random=412",
+                    "https://picsum.photos/200/200?random=413",
+                    "https://picsum.photos/200/200?random=414"
+                ],
+                headphones: [
+                    "https://picsum.photos/200/200?random=421",
+                    "https://picsum.photos/200/200?random=422",
+                    "https://picsum.photos/200/200?random=423",
+                    "https://picsum.photos/200/200?random=424"
+                ],
+                smartwatches: [
+                    "https://picsum.photos/200/200?random=431",
+                    "https://picsum.photos/200/200?random=432",
+                    "https://picsum.photos/200/200?random=433",
+                    "https://picsum.photos/200/200?random=434"
+                ]
+            };
+
+            categoryChips.forEach(function(chip) {
+                chip.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const cat = chip.dataset.category;
+                    const images = categoryImageMap[cat] || [];
+                    if (!categoryModalTitle || !categoryModalImages || !categoryModal) return;
+                    categoryModalTitle.textContent = chip.textContent.trim();
+                    categoryModalImages.innerHTML = images.map(function(url) {
+                        return '<img src="' + url + '" alt="' + cat + '" class="w-full h-32 object-cover rounded-lg" loading="lazy">';
+                    }).join('');
+                    categoryModal.classList.remove('hidden');
+                });
+            });
+
+            if (closeCategoryModal && categoryModal) {
+                closeCategoryModal.addEventListener('click', function() {
+                    categoryModal.classList.add('hidden');
+                });
+            }
+
+            if (categoryModal) {
+                categoryModal.addEventListener('click', function(e) {
+                    if (e.target === categoryModal) {
+                        categoryModal.classList.add('hidden');
+                    }
+                });
+            }
+
+            // Sticky comparison bar on scroll
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 300 && selectedProducts.size > 0) {
+                    comparisonBar.classList.add('sticky-active');
+                } else {
+                    comparisonBar.classList.remove('sticky-active');
+                }
+            });
+
+            // Initialize with no products selected
+            updateComparisonBar();
+        });
+
+        function updateComparisonBar() {
+            // Update selected count display
+            const selectedCount = selectedProducts.size;
+            const maxCount = 4;
+            
+            // Show/hide comparison bar
+            if (selectedCount > 0) {
+                comparisonBar.classList.remove('hidden');
+                document.querySelector('.comparison-bar .font-medium').textContent = 
+                    "Selected for Comparison (" + selectedCount + "/" + maxCount + ")";
+            } else {
+                comparisonBar.classList.add('hidden');
+            }
+            
+            // Enable/disable compare button
+            compareButton.disabled = selectedCount < 2;
+            
+            // Update selected products preview
+            selectedProductsContainer.innerHTML = '';
+            selectedProducts.forEach(productId => {
+                const product = products.find(p => p.id === productId);
+                if (product) {
+                    const productElement = document.createElement('div');
+                    productElement.className = 'flex items-center space-x-2 bg-gray-100 rounded-lg px-3 py-2';
+                    productElement.innerHTML = `
+                        <img src="${product.image}" alt="${product.name}" class="w-8 h-8 rounded" loading="lazy">
+                        <span class="text-sm font-medium">${product.name}</span>
+                        <button onclick="removeFromComparison(${productId})" class="text-gray-500 hover:text-red-500">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
+                    `;
+                    selectedProductsContainer.appendChild(productElement);
+                }
+            });
+        }
+
+        // Global function to remove product from comparison
+        window.removeFromComparison = function(productId) {
+            selectedProducts.delete(productId);
+            
+            // Update the checkbox visually
+            const checkboxes = document.querySelectorAll('.compare-checkbox');
+            if (checkboxes[productId - 1]) {
+                const checkbox = checkboxes[productId - 1];
+                const icon = checkbox.querySelector('i');
+                icon.className = 'fas fa-plus text-gray-400 text-xs';
+                checkbox.classList.remove('bg-primary', 'border-primary');
+                checkbox.classList.add('border-gray-300');
+            }
+            
+            updateComparisonBar();
+        };
+
+        // Dark mode toggle
+        // Dark mode toggle
+const darkModeToggle = document.getElementById('darkModeToggle');
+
+darkModeToggle.addEventListener('click', function () {
+    const isDark = document.body.classList.toggle('dark');
+
+    // change icon
+    this.innerHTML = isDark
+        ? '<i class="fas fa-sun"></i>'
+        : '<i class="fas fa-moon"></i>';
+
+    if (isDark) {
+        document.body.classList.add('bg-gray-900', 'text-gray-100');
+        document.body.classList.remove('bg-gray-50', 'text-gray-800');
+
+        document.querySelectorAll('.product-card, .bg-white').forEach(el => {
+            el.classList.add('bg-gray-800', 'border-gray-700');
+            el.classList.remove('bg-white', 'border-gray-200');
+        });
+
+        document.querySelectorAll('.text-dark').forEach(el => {
+            el.classList.add('text-gray-100');
+            el.classList.remove('text-dark');
+        });
+
+        document.querySelectorAll('.text-gray-600').forEach(el => {
+            el.classList.add('text-gray-400');
+            el.classList.remove('text-gray-600');
+        });
+    } else {
+        document.body.classList.remove('bg-gray-900', 'text-gray-100');
+        document.body.classList.add('bg-gray-50', 'text-gray-800');
+
+        document.querySelectorAll('.product-card, .bg-white').forEach(el => {
+            el.classList.remove('bg-gray-800', 'border-gray-700');
+            el.classList.add('bg-white', 'border-gray-200');
+        });
+
+        document.querySelectorAll('.text-gray-100').forEach(el => {
+            el.classList.remove('text-gray-100');
+            el.classList.add('text-dark');
+        });
+
+        document.querySelectorAll('.text-gray-400').forEach(el => {
+            el.classList.remove('text-gray-400');
+            el.classList.add('text-gray-600');
+        });
+    }
+
+    console.log("Dark mode: " + (isDark ? "Enabled" : "Disabled"));
+});
+    </script>
+</body>
+</html>
